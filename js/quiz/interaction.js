@@ -148,6 +148,8 @@ function goHome() {
     document.getElementById('quizWrapper').style.display = 'none';
     document.getElementById('scoreContainer').style.display = 'none';
     document.getElementById('wrongReviewPanel').style.display = 'none';
+    const kbPanel = document.getElementById('knowledgePanel');
+    if (kbPanel) kbPanel.style.display = 'none';
     document.getElementById('setupPanel').style.display = 'block';
 
     const container = document.querySelector('.container');

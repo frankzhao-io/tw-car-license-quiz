@@ -114,6 +114,8 @@ function launchQuizWithQuestions(selectedQuestions) {
 
     document.getElementById('setupPanel').style.display = 'none';
     document.getElementById('wrongReviewPanel').style.display = 'none';
+    const kbPanel = document.getElementById('knowledgePanel');
+    if (kbPanel) kbPanel.style.display = 'none';
     document.getElementById('controlsPanel').style.display = 'block';
     document.getElementById('quizWrapper').style.display = 'block';
     document.getElementById('scoreContainer').style.display = 'none';
