@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣汽車駕照筆試刷題系統 (115年新版題庫)</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>台灣汽車駕照筆試刷題系統</h1>
+            <p>115 年新版汽車筆試題庫 (1,090 題) ＋ 危險感知影片題 (10 題)</p>
+        </header>
+
+        <div id="setupPanel" class="setup-panel">
+            <div class="setup-section">
+                <h3>快速模式 / 分類選擇</h3>
+                <div class="preset-buttons">
+                    <button type="button" class="btn-preset" onclick="applyPreset(1, 1090, 40, true)">模擬考 (40題)</button>
+                    <button type="button" class="btn-preset" onclick="applyPreset(1, 424, 424, false)">架構一：觀念與態度 (1-424)</button>
+                    <button type="button" class="btn-preset" onclick="applyPreset(425, 654, 230, false)">架構二：主動停讓 (425-654)</button>
+                    <button type="button" class="btn-preset" onclick="applyPreset(655, 1090, 436, false)">架構三：安全駕駛 (655-1090)</button>
+                    <button type="button" class="btn-preset" onclick="applyPreset(1091, 1100, 10, false)">危險感知影片題 (1091-1100)</button>
+                    <button type="button" class="btn-preset btn-wrong" id="wrongBankBtn" onclick="startWrongQuestionsQuiz()">只刷錯題本 (0)</button>
+                    <button type="button" class="btn-preset btn-review" id="wrongReviewBtn" onclick="openWrongReviewPanel()">查看錯題紀錄 (0)</button>
+                </div>
+            </div>
+
+            <div class="setup-grid">
+                <div class="setup-card">
+                    <h3>作答模式</h3>
+                    <div class="mode-selector">
+                        <label class="mode-option">
+                            <input type="radio" name="quizMode" value="instant" checked>
+                            <div class="mode-content">
+                                <strong>即答即評（刷題推薦）</strong>
+                                <span>點選選項立刻顯示對錯與正解，適合快速背題</span>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="quizMode" value="exam">
+                            <div class="mode-content">
+                                <strong>交卷統一評分（模擬考）</strong>
+                                <span>全部作答完畢後交卷計分，模擬正式考試</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setup-card">
+                    <h3>題號範圍與測驗設定</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="startQuestion">起始題號</label>
+                            <input type="number" id="startQuestion" min="1" max="1100" value="1">
+                        </div>
+                        <div class="input-group">
+                            <label for="endQuestion">結束題號</label>
+                            <input type="number" id="endQuestion" min="1" max="1100" value="1090">
+                        </div>
+                        <div class="input-group">
+                            <label for="numQuestions">作答題數</label>
+                            <input type="number" id="numQuestions" min="1" max="1100" value="40">
+                        </div>
+                    </div>
+                    <div class="toggle-list">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="randomSampling" checked>
+                            <span>隨機抽題</span>
+                        </label>
+                        <label class="toggle-item">
+                            <input type="checkbox" id="shuffleOptions">
+                            <span>打亂選項順序</span>
+                        </label>
+                        <label class="toggle-item toggle-highlight">
+                            <input type="checkbox" id="recordWrongEnabled" checked>
+                            <span>納入錯題紀錄（隨便按測試時可取消勾選）</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="start-action">
+                <button class="btn btn-success btn-lg" onclick="startQuiz()">開始測驗 Start Quiz</button>
+            </div>
+        </div>
+
+        <div id="controlsPanel" class="controls" style="display: none;">
+            <div class="controls-inner">
+                <div class="controls-left">
+                    <span id="liveStats" class="live-stats">已答 0 / 0 題</span>
+                    <button id="recordToggleInQuiz" type="button" class="record-pill" onclick="toggleRecordInQuiz()" title="點擊切換是否將錯題寫入錯題本">
+                        錯題紀錄：開啟
+                    </button>
+                </div>
+                <div class="controls-right">
+                    <button id="submitBtn" class="btn" type="button">提交評分</button>
+                    <button id="homeBtn" class="btn btn-secondary" type="button">回首頁</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-container-wrapper" id="quizWrapper" style="display: none;">
+            <div id="progressPanel" class="progress-panel">
+                <h3>答題進度</h3>
+                <div id="progressGrid" class="progress-grid"></div>
+            </div>
+
+            <div id="quizContainer" class="quiz-container"></div>
+
+            <div id="scoreContainer" class="score-summary" style="display: none;"></div>
+        </div>
+
+        <div id="wrongReviewPanel" class="wrong-review-panel" style="display: none;">
+            <div class="wrong-review-header">
+                <div>
+                    <h2>錯題紀錄與高頻錯題排行</h2>
+                    <p id="wrongReviewSummary" class="wrong-review-summary"></p>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="closeWrongReviewPanel()">回首頁</button>
+            </div>
+            <div class="wrong-review-toolbar">
+                <button type="button" class="btn-preset active" id="filterAllWrongBtn" onclick="renderWrongReviewList(1)">全部錯題</button>
+                <button type="button" class="btn-preset" id="filterFrequentWrongBtn" onclick="renderWrongReviewList(2)">高頻錯題 (錯 2 次以上)</button>
+                <button type="button" class="btn-preset btn-wrong" id="practiceWrongFilteredBtn" onclick="practiceFilteredWrong()">只刷目前顯示題目</button>
+                <button type="button" class="btn-preset btn-danger-outline" onclick="clearWrongStats()">清空全部紀錄</button>
+            </div>
+            <div id="wrongReviewList" class="wrong-review-list"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript files - load in correct order -->
+    <script src="js/data/questions.js"></script>
+    <script src="js/utils/helpers.js"></script>
+    <script src="js/quiz/state.js"></script>
+    <script src="js/quiz/render.js"></script>
+    <script src="js/quiz/setup.js"></script>
+    <script src="js/quiz/scoring.js"></script>
+    <script src="js/quiz/interaction.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
