@@ -195,12 +195,12 @@ function renderKnowledgeImages() {
     const catEl = document.getElementById('kbImageCategory');
     const countEl = document.getElementById('kbImageCount');
     const gridEl = document.getElementById('kbImageGrid');
-    if (!gridEl || typeof questionsData === 'undefined') return;
+    if (!gridEl || typeof questionBank === 'undefined') return;
 
     const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
     const catFilter = catEl ? catEl.value : 'all';
 
-    const imageQuestions = questionsData.filter(q => {
+    const imageQuestions = questionBank.filter(q => {
         const hasQImg = Array.isArray(q.images) && q.images.length > 0;
         const hasOImg = Array.isArray(q.options) && q.options.some(o => Boolean(o.image));
         if (!hasQImg && !hasOImg) return false;
@@ -275,8 +275,8 @@ function renderKnowledgePenalties() {
             : '<tr><td colspan="4" class="kb-table-empty">無符合關鍵字的整理項目</td></tr>';
     }
 
-    if (rawBody && typeof questionsData !== 'undefined') {
-        const fineQuestions = questionsData.filter(q => {
+    if (rawBody && typeof questionBank !== 'undefined') {
+        const fineQuestions = questionBank.filter(q => {
             const ans = (q.options || []).filter(o => o.correct).map(o => o.text || '').join(' ');
             const combined = `${q.stem || ''} ${ans}`;
             const isFine = ['罰鍰', '吊扣', '吊銷', '道安講習', '記違規點數', '酒精鎖'].some(k => combined.includes(k));
